@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Report Analyzer | MedFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .logo-font { font-family: 'Space Grotesk', sans-serif; }
+
+        .nav-link {
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after { width: 100%; }
+
+        .drop-zone {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .drop-zone.dragover {
+            background: #f0f9ff;
+            border-color: #2563eb;
+            transform: scale(1.03);
+        }
+
+        .result-card {
+            animation: fadeSlideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(60px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+    <!-- Navbar (consistent with MedFlow) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                    MedFlow
+                </a>
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="index.html" class="nav-link text-slate-700 hover:text-blue-600">Home</a>
+                    <a href="hospitals.html" class="nav-link text-slate-700 hover:text-blue-600">Find Hospitals</a>
+                    <a href="index.html#how" class="nav-link text-slate-700 hover:text-blue-600">How It Works</a>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden w-10 h-10 flex items-center justify-center text-2xl text-slate-700">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="bg-gradient-to-br from-slate-950 to-slate-800 text-white py-24">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="inline-flex items-center gap-4 bg-white/10 backdrop-blur-xl px-8 py-3 rounded-3xl mb-8">
+                <span class="text-4xl">📄</span>
+                <span class="uppercase tracking-[3px] text-xs font-semibold">AI POWERED • SECURE ANALYSIS</span>
+            </div>
+            <h1 class="text-7xl font-semibold tracking-tighter logo-font">Medical Report Analyzer</h1>
+            <p class="text-2xl text-slate-300 mt-6 max-w-lg mx-auto">Upload your X-ray, MRI, blood report or any document.<br>Get instant AI insights in seconds.</p>
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto px-6 py-16">
+        <!-- Upload Card -->
+        <div id="uploadCard" class="bg-white rounded-3xl shadow-2xl p-12">
+            <div id="dropZone" class="drop-zone border-2 border-dashed border-slate-300 rounded-3xl py-20 text-center cursor-pointer hover:border-blue-500">
+                <input type="file" id="fileInput" class="hidden" accept="image/*">
+                <div class="text-7xl mb-6 text-slate-300">📤</div>
+                <p class="text-xl font-medium text-slate-700">Drag &amp; drop your report here</p>
+                <p class="text-slate-500 mt-2">or click to browse • JPG, PNG, PDF supported</p>
+            </div>
+
+            <!-- Preview -->
+            <div id="previewArea" class="hidden mt-10 bg-slate-50 rounded-3xl p-8">
+                <img id="previewImage" class="w-full max-h-96 object-contain rounded-2xl shadow-inner">
+                <button onclick="removeFile()" class="mt-6 text-red-500 hover:text-red-600 font-medium">Remove image</button>
+            </div>
+
+            <button onclick="analyzeReport()" id="analyzeBtn" class="hidden mt-10 w-full bg-gradient-to-r from-blue-600 to-sky-500 text-white py-7 rounded-3xl font-semibold text-xl transition-all hover:scale-105">Analyze Report with AI</button>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden mt-16 text-center">
+            <div class="w-20 h-20 border-8 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
+            <p class="mt-6 text-xl font-semibold text-slate-700">Analyzing with Gemini 1.5 Flash...</p>
+        </div>
+
+        <!-- Result -->
+        <div id="resultCard" class="hidden result-card bg-white rounded-3xl shadow-2xl mt-16 p-12">
+            <h2 class="text-3xl font-semibold mb-8 flex items-center gap-3">
+                <span class="text-4xl">📊</span>
+                AI Analysis Summary
+            </h2>
+            <div id="summary" class="prose text-lg leading-relaxed text-slate-700"></div>
+
+            <div class="mt-12 bg-amber-50 border border-amber-200 p-8 rounded-3xl text-sm">
+                ⚠️ This is an AI-generated summary for informational purposes only. It is not a substitute for professional medical advice. Please consult your doctor.
+            </div>
+
+            <button onclick="resetPage()" class="mt-10 w-full border-2 border-slate-300 py-6 rounded-3xl font-medium text-lg hover:bg-slate-50">Analyze Another Report</button>
+        </div>
+    </div>
+
+    <footer class="bg-slate-100 py-16 text-center text-slate-400 text-sm">
+        © 2026 MedFlow • Secure &amp; Private AI Analysis
+    </footer>
+
+    <script>
+        // ==================== ALL ORIGINAL BACKEND & API LOGIC (UNTOUCHED) ====================
+        let base64Data = null;
+        let imageMimeType = null;
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            imageMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                base64Data = ev.target.result.split(',')[1];
+                document.getElementById('previewImage').src = ev.target.result;
+                document.getElementById('previewArea').classList.remove('hidden');
+                document.getElementById('analyzeBtn').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        async function analyzeReport() {
+            if (!base64Data) return alert("Please upload an image first!");
+
+            document.getElementById('uploadCard').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            const API_KEY = "AIzaSyAgQeRey7ey0p_aF6fCfFSD3vStgtZlLvY";
+            const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${API_KEY}`;
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: "Act as a professional medical assistant. Analyze this medical report image. Explain the key findings in simple, easy-to-understand language. At the end, clearly state that this is an AI interpretation and the user must consult a real doctor at MedFlow Goalpara for a final diagnosis." },
+                        { inline_data: { mime_type: imageMimeType, data: base64Data } }
+                    ]
+                }]
+            };
+
+            try {
+                const response = await fetch(URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error?.message || "Something went wrong.");
+                }
+
+                const aiText = result.candidates[0].content.parts[0].text;
+                
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('resultCard').classList.remove('hidden');
+                document.getElementById('summary').innerHTML = aiText.replace(/\n/g, '<br>');
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("AI Error: " + error.message);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('uploadCard').classList.remove('hidden');
+            }
+        }
+
+        function resetPage() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>

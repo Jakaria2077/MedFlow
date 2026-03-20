@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors | MedFlow Admin</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #0f172a; --light: #f1f5f9; --text: #334155; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--light); color: var(--text); }
+        
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; }
+        .nav-links a { margin-left: 20px; text-decoration: none; color: var(--secondary); font-weight: 500; }
+
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .btn { padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; border: none; text-decoration: none; }
+        .btn-add { background: var(--primary); color: white; }
+        .btn-edit { background: #e2e8f0; color: var(--secondary); margin-right: 5px; }
+        .btn-delete { background: #fee2e2; color: #b91c1c; }
+
+        /* Form Styling */
+        #add-form { background: white; padding: 25px; border-radius: 12px; margin-bottom: 30px; display: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        input { padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; }
+
+        /* Table Styling */
+        table { width: 100%; background: white; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        th { background: #f8fafc; color: #64748b; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="admin.html" class="logo">MedFlow Admin</a>
+        <div class="nav-links">
+            <a href="admin.html">Dashboard</a>
+            <a href="index.html" style="color: #ef4444;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-flex">
+            <h1>Manage Doctors</h1>
+            <button class="btn btn-add" onclick="toggleForm()">+ Add New Doctor</button>
+        </div>
+
+        <div id="add-form">
+            <h3>Add New Doctor</h3>
+            <div class="form-grid">
+                <input type="text" placeholder="Doctor Name">
+                <input type="text" placeholder="Specialization">
+                <input type="number" placeholder="Experience (Years)">
+                <input type="text" placeholder="Hospital Name">
+                <input type="text" placeholder="Image URL">
+            </div>
+            <br>
+            <button class="btn btn-add" onclick="toggleForm()">Save Doctor</button>
+            <button class="btn btn-edit" onclick="toggleForm()">Cancel</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Experience</th>
+                    <th>Hospital</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Dr. Rahul Sharma</b></td>
+                    <td>Cardiologist</td>
+                    <td>15 Years</td>
+                    <td>Sunrise Medical</td>
+                    <td>
+                        <button class="btn btn-edit">Edit</button>
+                        <button class="btn btn-delete">Delete</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><b>Dr. Aisha Khan</b></td>
+                    <td>General Physician</td>
+                    <td>10 Years</td>
+                    <td>Sunrise Medical</td>
+                    <td>
+                        <button class="btn btn-edit">Edit</button>
+                        <button class="btn btn-delete">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function toggleForm() {
+            const form = document.getElementById('add-form');
+            form.style.display = form.style.display === 'block' ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>

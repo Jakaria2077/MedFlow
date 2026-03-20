@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Queue | MedFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .queue-number {
+            font-size: 9rem;
+            line-height: 1;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .progress-ring {
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .live-dot {
+            animation: livePing 2s infinite;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white">
+
+    <!-- Navbar (same premium style as all pages) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50 text-slate-700">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                    MedFlow
+                </a>
+
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="hospitals.html" class="nav-link">Find Hospitals</a>
+                    <a href="index.html#how" class="nav-link">How It Works</a>
+                </div>
+
+                <button id="mobile-menu-button" class="md:hidden w-10 h-10 flex items-center justify-center text-3xl">
+                    ☰
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t px-6 py-6 text-base font-medium">
+            <a href="index.html" class="block py-3">Home</a>
+            <a href="hospitals.html" class="block py-3">Find Hospitals</a>
+            <a href="index.html#how" class="block py-3">How It Works</a>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-6 pt-16 pb-24">
+        
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center gap-3 bg-emerald-500/10 text-emerald-400 px-6 py-2 rounded-3xl text-sm font-semibold">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400 live-dot"></span>
+                </span>
+                LIVE QUEUE UPDATES
+            </div>
+            <h1 class="text-6xl font-semibold tracking-tighter logo-font mt-6">Your Queue Position</h1>
+            <p class="text-slate-400 text-xl mt-3">Sunrise Medical Center • Dr. Rahul Sharma</p>
+        </div>
+
+        <!-- Main Queue Display -->
+        <div class="bg-white text-slate-900 rounded-3xl p-12 shadow-2xl">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-12">
+                
+                <!-- Left: Huge Queue Number -->
+                <div class="text-center md:text-left">
+                    <div class="text-sm font-medium text-slate-500 tracking-widest">YOUR CURRENT POSITION</div>
+                    <div id="queueNumber" class="queue-number">03</div>
+                    <div class="mt-2 text-2xl font-medium text-emerald-600">You are next in line</div>
+                </div>
+
+                <!-- Center: Progress Ring -->
+                <div class="relative w-48 h-48 flex-shrink-0">
+                    <svg class="w-48 h-48 -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#e2e8f0" stroke-width="12"></circle>
+                        <circle id="progressRing" 
+                                cx="60" cy="60" r="54" 
+                                fill="none" 
+                                stroke="#2563eb" 
+                                stroke-width="12"
+                                stroke-dasharray="339.29"
+                                stroke-dashoffset="101.79"
+                                class="progress-ring"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <div class="text-5xl font-bold text-slate-900" id="patientsAhead">2</div>
+                        <div class="text-xs uppercase tracking-widest text-slate-400">ahead</div>
+                    </div>
+                </div>
+
+                <!-- Right: Estimated Time -->
+                <div class="text-center">
+                    <div class="text-slate-400 text-sm font-medium">ESTIMATED WAIT</div>
+                    <div id="waitTime" class="text-7xl font-semibold text-slate-900">11</div>
+                    <div class="text-3xl font-medium text-slate-400 -mt-2">min</div>
+                    <div class="mt-6 bg-emerald-100 text-emerald-700 px-6 py-3 rounded-3xl text-sm font-semibold inline-block">
+                        ON TRACK • NO DELAYS
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Queue Feed -->
+            <div class="mt-16 border-t pt-12">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="text-lg font-semibold">Live Queue</div>
+                    <button onclick="refreshQueue()" 
+                            class="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium">
+                        <span class="text-xl">↻</span> REFRESH
+                    </button>
+                </div>
+                
+                <div id="queueList" class="space-y-4">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Info -->
+        <div class="mt-10 bg-slate-900/70 backdrop-blur-xl rounded-3xl p-8 text-sm">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:text-left">
+                <div>
+                    <div class="text-slate-400">Booking ID</div>
+                    <div id="bookingId" class="font-mono text-xl font-bold text-white">MF48392</div>
+                </div>
+                <div>
+                    <div class="text-slate-400">Doctor</div>
+                    <div class="font-medium">Dr. Rahul Sharma</div>
+                </div>
+                <div>
+                    <div class="text-slate-400">Date</div>
+                    <div class="font-medium">March 15, 2026 • 10:00 AM</div>
+                </div>
+                <div>
+                    <div class="text-slate-400">Status</div>
+                    <div class="inline-flex items-center gap-2 text-emerald-400 font-semibold">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                        IN QUEUE
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-12 flex flex-col sm:flex-row gap-4">
+            <button onclick="notifyMe()" 
+                    class="flex-1 bg-white text-slate-900 py-6 rounded-3xl font-semibold text-lg hover:scale-105 transition-all shadow-xl">
+                Notify me 5 min before
+            </button>
+            <a href="index.html" 
+               class="flex-1 bg-transparent border-2 border-white py-6 rounded-3xl font-semibold text-lg text-center hover:bg-white hover:text-slate-900 transition-all">
+                Return to Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 py-16 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 text-center text-slate-400 text-sm">
+            © 2026 MedFlow • Real-time queue powered by live hospital integration
+        </div>
+    </footer>
+
+    <script>
+        // =============== MOBILE MENU ===============
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            menuButton.innerHTML = mobileMenu.classList.contains('hidden') ? '☰' : '✕';
+        });
+
+        // =============== QUEUE DATA (demo) ===============
+        let currentQueue = 3;
+        let patientsAhead = 2;
+        let estimatedMinutes = 11;
+        let bookingId = "MF" + Math.floor(10000 + Math.random() * 90000);
+
+        document.getElementById('bookingId').textContent = bookingId;
+
+        // Fake queue list
+        function renderQueueList() {
+            const list = document.getElementById('queueList');
+            list.innerHTML = `
+                <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="text-emerald-400 text-2xl font-bold">01</div>
+                        <div>
+                            <div class="font-medium">Dr. Patel (Cardiology)</div>
+                            <div class="text-xs text-slate-400">Now serving</div>
+                        </div>
+                    </div>
+                    <div class="text-emerald-400 font-semibold">NOW</div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="text-amber-400 text-2xl font-bold">02</div>
+                        <div>
+                            <div class="font-medium">Mrs. Priya Sharma</div>
+                            <div class="text-xs text-slate-400">Next • ~4 min</div>
+                        </div>
+                    </div>
+                    <div class="text-amber-400 font-medium">4 min</div>
+                </div>
+                
+                <div class="bg-blue-600 rounded-3xl p-6 flex justify-between items-center text-white">
+                    <div class="flex items-center gap-4">
+                        <div class="text-3xl font-bold">03</div>
+                        <div>
+                            <div class="font-medium">You</div>
+                            <div class="text-xs opacity-75">Your turn soon</div>
+                        </div>
+                    </div>
+                    <div class="font-medium">YOU</div>
+                </div>
+            `;
+        }
+
+        // Progress ring animation
+        function updateProgress() {
+            const offset = 339.29 * (patientsAhead / 10);
+            document.getElementById('progressRing').setAttribute('stroke-dashoffset', offset);
+        }
+
+        // Refresh function (live simulation)
+        function refreshQueue() {
+            if (currentQueue > 1) {
+                currentQueue--;
+                patientsAhead--;
+                estimatedMinutes = Math.max(3, estimatedMinutes - 4);
+            }
+            
+            document.getElementById('queueNumber').textContent = String(currentQueue).padStart(2, '0');
+            document.getElementById('patientsAhead').textContent = patientsAhead;
+            document.getElementById('waitTime').textContent = estimatedMinutes;
+            
+            updateProgress();
+            
+            // Visual feedback
+            const btn = event.currentTarget || document.querySelector('button[onclick="refreshQueue()"]');
+            if (btn) {
+                btn.style.transform = 'rotate(360deg)';
+                setTimeout(() => btn.style.transform = '', 600);
+            }
+            
+            // Random chance to finish queue
+            if (Math.random() > 0.8 && currentQueue === 1) {
+                alert("🎉 You're next! The doctor is ready for you.");
+            }
+        }
+
+        // Notify button
+        function notifyMe() {
+            const notif = document.createElement('div');
+            notif.className = "fixed bottom-8 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-8 py-4 rounded-3xl shadow-2xl flex items-center gap-3 text-sm font-medium";
+            notif.innerHTML = `✅ You'll get a push notification 5 minutes before your turn!`;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.transition = 'all 0.4s';
+                notif.style.opacity = '0';
+                notif.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => notif.remove(), 400);
+            }, 2800);
+        }
+
+        // =============== INIT ===============
+        renderQueueList();
+        updateProgress();
+        
+        // Auto-refresh simulation every 8 seconds (demo)
+        setInterval(() => {
+            if (Math.random() > 0.6 && currentQueue > 1) {
+                refreshQueue();
+            }
+        }, 8000);
+
+        // Keyboard shortcut for demo (press R to refresh)
+        document.addEventListener('keydown', e => {
+            if (e.key.toLowerCase() === 'r') refreshQueue();
+        });
+    </script>
+</body>
+</html>

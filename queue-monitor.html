@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Monitor | MedFlow Admin</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #0f172a; --accent: #f59e0b; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f1f5f9; text-align: center; }
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; }
+        
+        .container { max-width: 800px; margin: 50px auto; padding: 0 20px; }
+        .queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .q-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .q-card h3 { font-size: 0.9rem; color: #64748b; margin-top: 0; }
+        .q-number { font-size: 3.5rem; font-weight: bold; color: var(--secondary); display: block; margin: 10px 0; }
+        
+        .btn-next { background: var(--primary); color: white; border: none; padding: 20px 50px; border-radius: 50px; font-size: 1.5rem; font-weight: bold; cursor: pointer; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2); transition: 0.2s; }
+        .btn-next:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="admin.html" class="logo">MedFlow Admin</a>
+        <div class="nav-links">
+            <a href="admin.html" style="text-decoration: none; color: var(--secondary);">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Queue Monitor</h1>
+        <p>Monitor and advance the patient flow in real-time.</p>
+        <br>
+        <div class="queue-grid">
+            <div class="q-card" style="border-top: 5px solid var(--primary);">
+                <h3>CURRENT PATIENT</h3>
+                <span class="q-number" id="currentNum">14</span>
+            </div>
+            <div class="q-card" style="border-top: 5px solid var(--accent);">
+                <h3>NEXT PATIENT</h3>
+                <span class="q-number" id="nextNum">15</span>
+            </div>
+            <div class="q-card">
+                <h3>TOTAL WAITING</h3>
+                <span class="q-number" id="waitingNum">09</span>
+            </div>
+        </div>
+
+        <button class="btn-next" onclick="advanceQueue()">Call Next Patient ⮕</button>
+    </div>
+
+    <script>
+        function advanceQueue() {
+            let current = document.getElementById('currentNum');
+            let next = document.getElementById('nextNum');
+            let waiting = document.getElementById('waitingNum');
+
+            if(parseInt(waiting.innerText) > 0) {
+                current.innerText = next.innerText;
+                next.innerText = parseInt(next.innerText) + 1;
+                waiting.innerText = (parseInt(waiting.innerText) - 1).toString().padStart(2, '0');
+            } else {
+                alert("No more patients in the queue!");
+            }
+        }
+    </script>
+</body>
+</html>

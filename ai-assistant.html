@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant | MedFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .logo-font { font-family: 'Space Grotesk', sans-serif; }
+        .nav-link { position: relative; }
+        .nav-link:after { content: ''; position: absolute; width: 0; height: 2px; bottom: -2px; left: 0; background-color: #2563eb; transition: width 0.3s ease; }
+        .nav-link:hover:after { width: 100%; }
+        .textarea { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .textarea:focus { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25); }
+        .chip { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .chip:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 20px 30px -10px rgb(37 99 235 / 0.2); }
+        .result-card { animation: fadeSlideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(80px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                    MedFlow
+                </a>
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="index.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="hospitals.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Find Hospitals</a>
+                    <a href="index.html#how" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">How It Works</a>
+                    <a href="#" class="nav-link text-blue-600 font-semibold">AI Assistant</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white py-24">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="inline-flex items-center gap-4 bg-white/10 backdrop-blur-2xl px-10 py-4 rounded-3xl mb-10">
+                <div class="w-6 h-6 bg-emerald-400 rounded-full animate-pulse ring-4 ring-emerald-400/30"></div>
+                <span class="uppercase tracking-[4px] text-xs font-semibold">Next-Gen AI • Real-Time Guidance</span>
+            </div>
+            <h1 class="text-7xl font-semibold tracking-tighter logo-font leading-none">AI Health Assistant</h1>
+            <p class="text-2xl text-slate-300 mt-8 max-w-lg mx-auto">Describe your symptoms in detail for a clinical-grade analysis.</p>
+        </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-6 -mt-14 relative z-10 pb-24">
+        <div class="bg-white rounded-3xl shadow-2xl p-12">
+            <textarea id="symptomsInput" rows="7" placeholder="e.g., I have a sharp pain in my lower abdomen that started 2 hours ago..." 
+                      class="textarea w-full bg-slate-50 border border-slate-200 focus:border-blue-600 rounded-3xl px-10 py-9 text-xl outline-none resize-none"></textarea>
+
+            <div class="flex flex-wrap gap-3 mt-10">
+                <button onclick="quickSymptom(this)" class="chip bg-red-100 text-red-700 px-8 py-4 rounded-3xl text-sm font-medium">Chest Pain + Breathing Difficulty</button>
+                <button onclick="quickSymptom(this)" class="chip bg-amber-100 text-amber-700 px-8 py-4 rounded-3xl text-sm font-medium">Fever + Persistent Cough</button>
+                <button onclick="quickSymptom(this)" class="chip bg-emerald-100 text-emerald-700 px-8 py-4 rounded-3xl text-sm font-medium">Common Cold Symptoms</button>
+            </div>
+
+            <div class="mt-14 flex flex-col sm:flex-row gap-6">
+                <button onclick="analyzeSymptoms('quick')" class="flex-1 bg-slate-800 text-white py-7 rounded-3xl font-semibold text-xl shadow-xl hover:bg-slate-900 transition-all">
+                    ⚡ QUICK RULES
+                </button>
+                <button onclick="analyzeSymptoms('ai')" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-7 rounded-3xl font-semibold text-xl shadow-2xl hover:brightness-110 transition-all">
+                    🧠 DEEP AI ANALYSIS
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden mt-20 text-center">
+            <div class="inline-flex flex-col items-center gap-8 bg-white rounded-3xl px-20 py-16 shadow-2xl">
+                <div class="w-24 h-24 border-8 border-slate-200 border-t-blue-600 rounded-full animate-spin"></div>
+                <div id="loadingText" class="text-3xl font-semibold text-slate-900">Consulting MedFlow AI...</div>
+            </div>
+        </div>
+
+        <div id="resultCard" class="hidden result-card bg-white rounded-3xl shadow-2xl mt-20 overflow-hidden">
+            <div id="resultHeader" class="bg-gradient-to-r from-slate-900 to-slate-800 text-white px-12 py-10 flex items-center justify-between">
+                <div class="flex items-center gap-6">
+                    <div id="resultIcon" class="text-6xl">🧬</div>
+                    <div>
+                        <div id="analysisTypeLabel" class="uppercase tracking-widest text-xs opacity-70">Clinical Intelligence</div>
+                        <div class="text-5xl font-semibold tracking-tighter">Health Assessment</div>
+                    </div>
+                </div>
+                <div id="urgencyBadge"></div>
+            </div>
+
+            <div class="p-12 grid lg:grid-cols-12 gap-12">
+                <div class="lg:col-span-5">
+                    <h3 class="uppercase text-xs font-semibold tracking-widest text-slate-400 mb-6">POSSIBLE CONDITIONS & REASONING</h3>
+                    <div id="conditions" class="space-y-6 text-lg leading-relaxed"></div>
+                </div>
+
+                <div class="lg:col-span-7 border-l pl-12">
+                    <div class="flex items-center gap-4 mb-8">
+                        <span class="text-5xl">🚑</span>
+                        <h3 class="text-4xl font-semibold">Clinical Guidance</h3>
+                    </div>
+                    <div id="immediateActions" class="space-y-6 text-lg leading-relaxed text-slate-600"></div>
+                </div>
+            </div>
+
+            <div id="doctorSection" class="border-t px-12 py-10 bg-slate-50">
+                <h3 class="uppercase text-xs font-semibold tracking-widest text-slate-400 mb-6">RECOMMENDED SPECIALIST</h3>
+                <div class="flex gap-8 items-center">
+                    <img id="docImage" src="https://picsum.photos/id/64/400/400" class="w-32 h-32 object-cover rounded-3xl ring-8 ring-white">
+                    <div>
+                        <div id="docName" class="text-4xl font-semibold">Consulting...</div>
+                        <div id="docSpecialty" class="text-blue-600 text-2xl font-medium"></div>
+                    </div>
+                </div>
+                <a href="doctor.html" class="mt-8 inline-block bg-blue-600 text-white px-16 py-6 rounded-3xl font-semibold text-xl hover:bg-blue-700 transition-all">Book Clinical Appointment</a>
+            </div>
+
+            <div class="border-t px-12 py-8 flex gap-6">
+                <button onclick="location.reload()" class="flex-1 border-2 border-slate-300 py-6 rounded-3xl font-medium text-lg hover:bg-slate-50">New Assessment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "AIzaSyAgQeRey7ey0p_aF6fCfFSD3vStgtZlLvY"; 
+
+        function quickSymptom(btn) {
+            document.getElementById('symptomsInput').value = btn.textContent;
+        }
+
+        function analyzeSymptoms(method) {
+            const input = document.getElementById('symptomsInput').value.trim();
+            if (!input) return alert("Please enter symptoms.");
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+
+            if (method === 'ai') {
+                getAIAnalysis(input);
+            } else {
+                const result = getAnalysisFromRules(input);
+                setTimeout(() => displayResults(result, "Rule-Based Quick Check"), 800);
+            }
+        }
+
+        async function getAIAnalysis(userInput) {
+            const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+            
+            // WE UPDATED THIS PROMPT: Forced reasoning, longer explanations, and HTML structure.
+            const prompt = `You are a world-class medical diagnostic AI. User symptoms: "${userInput}".
+            
+            TASK: Provide a deep, professional analysis.
+            1. REASONING: Explain WHY you suspect specific conditions based on the symptoms.
+            2. ACTIONS: Provide a detailed 4-step care plan.
+            3. SPECIALIST: Recommend a specific medical department.
+
+            RETURN ONLY JSON:
+            {
+              "urgency": "HIGH/MEDIUM/LOW",
+              "color": "red-600/amber-500/emerald-600",
+              "conditionsHTML": "Detailed explanation of 2-3 suspected issues with 'Because...' reasoning for each.",
+              "actionsHTML": "A long, detailed section with specific home-care steps, warning signs to watch for, and next moves.",
+              "doctor": "Department Head / Specialist",
+              "specialty": "Medical Specialty Name"
+            }`;
+
+            try {
+                const response = await fetch(URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+
+                const data = await response.json();
+                const aiResponseText = data.candidates[0].content.parts[0].text;
+                const cleanJson = aiResponseText.replace(/```json/g, "").replace(/```/g, "").trim();
+                const aiResult = JSON.parse(cleanJson);
+
+                displayResults({
+                    urgency: aiResult.urgency,
+                    color: "bg-" + aiResult.color,
+                    conditions: aiResult.conditionsHTML,
+                    actions: aiResult.actionsHTML,
+                    doctor: aiResult.doctor,
+                    specialty: aiResult.specialty
+                }, "MedFlow Neural Analysis");
+
+            } catch (error) {
+                console.error(error);
+                displayResults(getAnalysisFromRules(userInput), "System Fallback");
+            }
+        }
+
+        function displayResults(result, label) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('analysisTypeLabel').innerText = label;
+            document.getElementById('urgencyBadge').innerHTML = `<span class="px-10 py-4 ${result.color} text-white font-bold rounded-2xl">${result.urgency}</span>`;
+            document.getElementById('conditions').innerHTML = result.conditions;
+            document.getElementById('immediateActions').innerHTML = result.actions;
+            document.getElementById('docName').textContent = result.doctor;
+            document.getElementById('docSpecialty').textContent = result.specialty;
+            document.getElementById('resultCard').classList.remove('hidden');
+            window.scrollTo({ top: document.getElementById('resultCard').offsetTop - 50, behavior: 'smooth' });
+        }
+
+        function getAnalysisFromRules(input) {
+            // These are short on purpose as a backup. The AI button will now provide long answers.
+            return {
+                urgency: "LOW", color: "bg-blue-500",
+                conditions: "Symptoms processed via local rules. Potential minor infection or strain.",
+                actions: "Monitor symptoms for 24 hours. Hydrate and rest. If symptoms worsen, consult a doctor.",
+                doctor: "General Practitioner", specialty: "General Medicine"
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | MedFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+
+        .input-field {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .input-field:focus {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            border-color: #2563eb;
+        }
+
+        .slot-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .slot-card.active {
+            background: #2563eb;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .success-check {
+            animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.2); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+    <!-- Navbar (consistent with all previous upgraded pages) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                    MedFlow
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="index.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="hospital.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Find Hospitals</a>
+                    <a href="index.html#how" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">How It Works</a>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-button"
+                        class="md:hidden w-10 h-10 flex items-center justify-center text-2xl text-slate-700 hover:text-blue-600 transition-colors">
+                    ☰
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-6 py-6 flex flex-col gap-y-4 text-base font-medium">
+                <a href="index.html" class="py-2 text-slate-700 hover:text-blue-600">Home</a>
+                <a href="hospital.html" class="py-2 text-slate-700 hover:text-blue-600">Find Hospitals</a>
+                <a href="index.html#how" class="py-2 text-slate-700 hover:text-blue-600">How It Works</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="bg-white py-12 border-b">
+        <div class="max-w-7xl mx-auto px-6">
+            <a href="doctor.html" 
+               class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium mb-6 transition-colors">
+                ← Back to Doctors
+            </a>
+            
+            <h1 class="text-5xl font-semibold tracking-tighter text-slate-900 logo-font text-center">Book Your Appointment</h1>
+            <p class="text-xl text-slate-600 text-center mt-3 max-w-md mx-auto">Just a few details and you're in the queue.</p>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid lg:grid-cols-12 gap-12">
+            
+            <!-- LEFT: Selected Doctor Summary (super premium touch) -->
+            <div class="lg:col-span-5">
+                <div class="bg-white rounded-3xl p-8 shadow-xl sticky top-24">
+                    <div class="flex items-center gap-6">
+                        <!-- ONLY CHANGE MADE: Doctor image now has a clear paste spot -->
+                        <!-- 💡 Paste the EXACT same image URL you used in doctor.html for this doctor -->
+                        <!-- Example: the one next to Dr. Rahul Sharma in doctor.html -->
+                        <img src="https://picsum.photos/id/64/400/400" alt="Dr. Rahul Sharma" 
+                             class="w-28 h-28 rounded-3xl object-cover ring-4 ring-blue-100"> 
+                             <!-- ↑↑↑ REPLACE THE URL ABOVE WITH YOUR DOCTOR IMAGE URL FROM doctor.html ↑↑↑ -->
+
+                        <div>
+                            <h3 class="text-3xl font-semibold text-slate-900">Dr. Rahul Sharma</h3>
+                            <p class="text-blue-600 text-xl font-medium">Cardiologist</p>
+                            <div class="flex items-center gap-2 mt-3 text-amber-500">
+                                ★★★★☆ <span class="text-slate-500 text-sm ml-2">(4.9 • 312 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-10 space-y-6 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Experience</span>
+                            <span class="font-semibold">15 years</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Next available</span>
+                            <span class="font-semibold text-emerald-600">Today • 3 slots left</span>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <div class="flex justify-between text-xs uppercase tracking-widest text-slate-400">
+                            <div>Consultation Fee</div>
+                            <div class="text-emerald-600 font-bold">$5</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 bg-slate-50 rounded-2xl p-5 text-xs flex items-center gap-3">
+                        <div class="text-2xl">📍</div>
+                        <div>
+                            <div class="font-medium">Sunrise Medical Center</div>
+                            <div class="text-slate-500">Downtown District • 2.1 km away</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Booking Form -->
+            <div class="lg:col-span-7">
+                <div id="booking-form" class="bg-white rounded-3xl shadow-xl p-10">
+                    
+                    <!-- Patient Details -->
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-3">PATIENT NAME</label>
+                            <input id="pName" type="text" placeholder="Full name" required
+                                   class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-3">AGE</label>
+                            <input id="pAge" type="number" required
+                                   class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                        </div>
+                    </div>
+
+                    <div class="mt-8 grid grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-3">GENDER</label>
+                            <select id="pGender"
+                                    class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-600 mb-3">PHONE</label>
+                            <input id="pPhone" type="tel" placeholder="10-digit number" required
+                                   class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Disease -->
+                    <div class="mt-8">
+                        <label class="block text-sm font-semibold text-slate-600 mb-3">REASON FOR VISIT</label>
+                        <select id="pDisease" onchange="toggleOtherDisease()"
+                                class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                            <option value="Fever">Fever</option>
+                            <option value="Cold & Cough">Cold & Cough</option>
+                            <option value="Headache">Headache</option>
+                            <option value="Stomach Pain">Stomach Pain</option>
+                            <option value="Back Pain">Back Pain</option>
+                            <option value="Skin Allergy">Skin Allergy</option>
+                            <option value="Diabetes">Diabetes</option>
+                            <option value="Blood Pressure">Blood Pressure</option>
+                            <option value="Joint Pain">Joint Pain</option>
+                            <option value="Breathing Problem">Breathing Problem</option>
+                            <option value="Other">Other Disease</option>
+                        </select>
+                    </div>
+
+                    <div id="otherDiseaseGroup" class="hidden mt-6">
+                        <label class="block text-sm font-semibold text-slate-600 mb-3">PLEASE SPECIFY</label>
+                        <input id="pOtherDisease" type="text" placeholder="Describe your issue..."
+                               class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                    </div>
+
+                    <!-- Date & Time Slots -->
+                    <div class="mt-10">
+                        <label class="block text-sm font-semibold text-slate-600 mb-3">APPOINTMENT DATE</label>
+                        <input id="pDate" type="date" required
+                               class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-2xl px-6 py-6 text-lg outline-none">
+                    </div>
+
+                    <!-- Cool Time Slots -->
+                    <div class="mt-8">
+                        <label class="block text-sm font-semibold text-slate-600 mb-4">AVAILABLE TIME SLOTS</label>
+                        <div id="time-slots" class="grid grid-cols-4 gap-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="mt-8">
+                        <label class="block text-sm font-semibold text-slate-600 mb-3">ADDITIONAL NOTES <span class="text-slate-400 font-normal">(optional)</span></label>
+                        <textarea id="pNotes" rows="3" placeholder="Any extra symptoms or requests..."
+                                  class="input-field w-full bg-slate-50 border border-slate-200 focus:border-blue-500 rounded-3xl px-6 py-6 text-lg outline-none resize-none"></textarea>
+                    </div>
+
+                    <!-- Fee -->
+                    <div class="mt-10 bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-200 rounded-3xl p-8 text-center">
+                        <div class="text-xs uppercase tracking-widest text-blue-600 font-semibold mb-2">Consultation Fee</div>
+                        <div class="text-5xl font-semibold text-slate-900">$5</div>
+                        <div class="text-sm text-slate-500 mt-1">Instantly paid • Secure &amp; encrypted</div>
+                    </div>
+
+                    <button onclick="handleBookingSubmit()"
+                            class="mt-10 w-full bg-blue-600 hover:bg-blue-700 text-white py-7 rounded-3xl font-semibold text-xl transition-all shadow-2xl shadow-blue-200 flex items-center justify-center gap-3">
+                        Pay $5 &amp; Confirm Appointment
+                        <span class="text-2xl">→</span>
+                    </button>
+                </div>
+
+                <!-- CONFIRMATION SCREEN -->
+                <div id="confirmation-box" class="hidden bg-white rounded-3xl shadow-2xl p-12 text-center">
+                    <div class="success-check mx-auto w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-7xl mb-8">✔</div>
+                    
+                    <h2 class="text-5xl font-semibold text-emerald-600">Booking Confirmed!</h2>
+                    <p class="text-slate-600 text-xl mt-3">You are now in the queue.</p>
+                    
+                    <div class="mt-12 bg-slate-50 rounded-3xl p-8 text-left max-w-md mx-auto">
+                        <div class="space-y-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Booking ID</span>
+                                <span id="resID" class="font-mono font-bold text-xl text-slate-900"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Queue Number</span>
+                                <span id="resQueue" class="font-bold text-3xl text-emerald-600"></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Doctor</span>
+                                <span id="resDoc" class="font-semibold">Dr. Rahul Sharma</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Date &amp; Time</span>
+                                <span id="resDateTime" class="font-medium"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex flex-col gap-4">
+                        <a href="queue.html" 
+                           class="block w-full bg-slate-900 hover:bg-black text-white py-6 rounded-3xl font-semibold text-lg transition-all">
+                            Track My Queue Live
+                        </a>
+                        <button onclick="window.location.href='index.html'" 
+                                class="w-full border-2 border-slate-300 hover:border-slate-400 py-6 rounded-3xl font-medium text-lg transition-all">
+                            Return to Home
+                        </button>
+                    </div>
+
+                    <div class="mt-8 text-xs text-slate-400 flex items-center justify-center gap-2">
+                        <span class="animate-pulse">●</span>
+                        Real-time updates sent to your phone
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-y-8">
+                <div>
+                    <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                        MedFlow
+                    </a>
+                </div>
+                
+                <div class="flex gap-x-8 text-sm font-medium">
+                    <a href="#" class="hover:text-blue-600 transition-colors">About</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Contact</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Privacy Policy</a>
+                </div>
+                
+                <p class="text-slate-500 text-sm">© 2026 MedFlow. Empowering Patients and Hospitals.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== ORIGINAL FUNCTIONALITY PRESERVED ====================
+        function toggleOtherDisease() {
+            const select = document.getElementById('pDisease');
+            const otherGroup = document.getElementById('otherDiseaseGroup');
+            if (select.value === 'Other') {
+                otherGroup.classList.remove('hidden');
+            } else {
+                otherGroup.classList.add('hidden');
+            }
+        }
+
+        // Time slots (cool interactive feature)
+        const timeSlots = ["09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "02:00 PM", "02:30 PM", "03:00 PM"];
+        let selectedTime = "";
+
+        function renderTimeSlots() {
+            const container = document.getElementById('time-slots');
+            container.innerHTML = '';
+            timeSlots.forEach((time, i) => {
+                const div = document.createElement('div');
+                div.className = `slot-card cursor-pointer text-center py-4 rounded-2xl border border-slate-200 text-sm font-medium ${i === 2 ? 'active' : ''}`;
+                div.textContent = time;
+                div.onclick = () => {
+                    document.querySelectorAll('.slot-card').forEach(s => s.classList.remove('active'));
+                    div.classList.add('active');
+                    selectedTime = time;
+                };
+                container.appendChild(div);
+            });
+        }
+
+        // Handle submission (original logic + new time)
+        function handleBookingSubmit() {
+            // === NEW VALIDATIONS (only these lines added) ===
+            const phoneVal = document.getElementById('pPhone').value.trim();
+            const ageVal = parseInt(document.getElementById('pAge').value);
+            const dateVal = document.getElementById('pDate').value;
+
+            if (!/^\d{10}$/.test(phoneVal)) {
+                alert("Invalid phone number! Must be exactly 10 digits.");
+                return;
+            }
+            if (isNaN(ageVal) || ageVal < 1 || ageVal >= 150) {
+                alert("Invalid age! Age must be between 1 and 149.");
+                return;
+            }
+            const selectedYear = new Date(dateVal).getFullYear();
+            if (selectedYear >= 2027) {
+                alert("Invalid date! Appointment cannot be in 2027 or later.");
+                return;
+            }
+            // === END OF NEW VALIDATIONS ===
+
+            const form = document.getElementById('booking-form');
+            const confirmBox = document.getElementById('confirmation-box');
+
+            // Fake booking ID & queue
+            const bookingID = "MF" + Math.floor(10000 + Math.random() * 90000);
+            const queueNum = Math.floor(3 + Math.random() * 18);
+
+            // Fill confirmation
+            document.getElementById('resID').textContent = bookingID;
+            document.getElementById('resQueue').textContent = "#" + queueNum;
+            document.getElementById('resDateTime').textContent = 
+                document.getElementById('pDate').value + " • " + (selectedTime || "10:00 AM");
+
+            // Switch screens
+            form.classList.add('hidden');
+            confirmBox.classList.remove('hidden');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mobile menu
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            menuButton.innerHTML = mobileMenu.classList.contains('hidden') ? '☰' : '✕';
+        });
+
+        // Init
+        renderTimeSlots();
+        
+        // Pre-fill today's date
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('pDate').value = today;
+    </script>
+</body>
+</html>

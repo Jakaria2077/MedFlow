@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Hospitals | MedFlow</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hospital-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hospital-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+        }
+
+        .card-img {
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .hospital-card:hover .card-img {
+            transform: scale(1.08);
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+    <!-- Navbar (consistent with upgraded homepage) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                    MedFlow
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                    <a href="index.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="hospitals.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Find Hospitals</a>
+                    <a href="index.html#how" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">How It Works</a>
+                    <a href="admin_login.html" class="nav-link text-slate-700 hover:text-blue-600 transition-colors">Admin Login</a>
+                </div>
+
+                <!-- Mobile Hamburger -->
+                <button id="mobile-menu-button"
+                        class="md:hidden w-10 h-10 flex items-center justify-center text-2xl text-slate-700 hover:text-blue-600 transition-colors">
+                    ☰
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-6 py-6 flex flex-col gap-y-4 text-base font-medium">
+                <a href="index.html" class="py-2 text-slate-700 hover:text-blue-600">Home</a>
+                <a href="hospitals.html" class="py-2 text-slate-700 hover:text-blue-600">Find Hospitals</a>
+                <a href="index.html#how" class="py-2 text-slate-700 hover:text-blue-600">How It Works</a>
+                <a href="admin_login.html" class="py-2 text-slate-700 hover:text-blue-600">Admin Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header + Search -->
+    <header class="bg-white py-12 border-b">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-10">
+                <h1 class="text-5xl font-semibold tracking-tighter text-slate-900 logo-font">Find Hospitals Near You</h1>
+                <p class="text-xl text-slate-600 mt-3 max-w-md mx-auto">Choose a hospital to view available doctors and book appointments instantly.</p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="max-w-3xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <!-- Search Input -->
+                    <div class="flex-1 relative">
+                        <input id="searchInput" 
+                               type="text" 
+                               placeholder="Search hospitals, locations or specialties..." 
+                               class="search-input w-full bg-white border border-slate-200 focus:border-blue-500 rounded-3xl px-7 py-5 text-lg outline-none">
+                        <div class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400">🔍</div>
+                    </div>
+                    
+                    <!-- Use Location Button -->
+                    <button onclick="fakeLocation()" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-5 rounded-3xl font-semibold flex items-center gap-3 transition-all shadow-lg shadow-blue-200">
+                        <span>📍</span>
+                        Near Me
+                    </button>
+                </div>
+
+                <!-- Quick Filters -->
+                <div class="flex flex-wrap gap-3 mt-6 justify-center">
+                    <button onclick="filterBy(this)" class="active-filter px-6 py-2 text-sm font-medium bg-white border border-blue-200 text-blue-600 rounded-3xl hover:bg-blue-50 transition-colors">All Hospitals</button>
+                    <button onclick="filterBy(this)" class="px-6 py-2 text-sm font-medium bg-white border border-slate-200 hover:border-blue-200 rounded-3xl transition-colors">4.5+ Rating</button>
+                    <button onclick="filterBy(this)" class="px-6 py-2 text-sm font-medium bg-white border border-slate-200 hover:border-blue-200 rounded-3xl transition-colors">Emergency 24/7</button>
+                    <button onclick="filterBy(this)" class="px-6 py-2 text-sm font-medium bg-white border border-slate-200 hover:border-blue-200 rounded-3xl transition-colors">Multispecialty</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Results Info -->
+    <div class="max-w-7xl mx-auto px-6 py-8 flex items-center justify-between text-sm">
+        <p class="text-slate-500" id="resultsCount">Showing 10 hospitals near your area</p>
+        <div class="flex items-center gap-2 text-sm">
+            <span class="text-slate-400">Sort by:</span>
+            <select id="sortSelect" onchange="sortCards()" class="bg-white border border-slate-200 rounded-2xl px-4 py-2 text-sm outline-none">
+                <option value="rating">Highest Rated</option>
+                <option value="name">Name A-Z</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Hospital Grid -->
+    <div class="max-w-7xl mx-auto px-6 pb-20">
+        <div id="hospitalGrid" class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            
+            <!-- Card 1 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h1.jpeg" alt="Sunrise Medical Center" class="card-img w-full h-52 object-cover">
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-2xl flex items-center gap-1">
+                        <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        OPEN NOW
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Sunrise Medical Center</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 Downtown District</span>
+                        <span class="text-emerald-500">• 2.1 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.8</span>
+                        <span class="text-slate-400 text-sm">(120 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h2.jpeg" alt="Green Valley Hospital" class="card-img w-full h-52 object-cover">
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-2xl flex items-center gap-1">
+                        <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        OPEN NOW
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Green Valley Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 North Suburbs</span>
+                        <span class="text-emerald-500">• 4.8 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.5</span>
+                        <span class="text-slate-400 text-sm">(95 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h3.jpeg" alt="MetroCare Hospital" class="card-img w-full h-52 object-cover">
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">MetroCare Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 Central City</span>
+                        <span class="text-emerald-500">• 1.4 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.7</span>
+                        <span class="text-slate-400 text-sm">(210 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h4.jpeg" alt="CityCare Medical Institute" class="card-img w-full h-52 object-cover">
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-2xl flex items-center gap-1">
+                        <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        OPEN NOW
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">CityCare Medical Institute</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 East Wing Avenue</span>
+                        <span class="text-emerald-500">• 3.9 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.6</span>
+                        <span class="text-slate-400 text-sm">(150 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Remaining cards follow the same upgraded pattern (all 10 included) -->
+            <!-- Card 5 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h5.jpeg" alt="Harmony Health Hospital" class="card-img w-full h-52 object-cover">
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Harmony Health Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 South Parkside</span>
+                        <span class="text-emerald-500">• 5.6 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.4</span>
+                        <span class="text-slate-400 text-sm">(80 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h6.jpeg" alt="Silverline Medical Center" class="card-img w-full h-52 object-cover">
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-2xl flex items-center gap-1">
+                        <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        OPEN NOW
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Silverline Medical Center</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 West Coast Plaza</span>
+                        <span class="text-emerald-500">• 0.8 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.9</span>
+                        <span class="text-slate-400 text-sm">(300 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 7 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h7.jpeg" alt="Apex Multispecialty Hospital" class="card-img w-full h-52 object-cover">
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Apex Multispecialty Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 Business District</span>
+                        <span class="text-emerald-500">• 3.2 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.3</span>
+                        <span class="text-slate-400 text-sm">(115 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 8 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h8.jpeg" alt="RiverSide Health Clinic" class="card-img w-full h-52 object-cover">
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">RiverSide Health Clinic</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 Riverfront Dr.</span>
+                        <span class="text-emerald-500">• 6.7 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.2</span>
+                        <span class="text-slate-400 text-sm">(60 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 9 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h9.jpeg" alt="NovaCare Hospital" class="card-img w-full h-52 object-cover">
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-white text-xs font-medium px-3 py-1 rounded-2xl flex items-center gap-1">
+                        <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        OPEN NOW
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">NovaCare Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 High Street</span>
+                        <span class="text-emerald-500">• 1.9 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.5</span>
+                        <span class="text-slate-400 text-sm">(140 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+            <!-- Card 10 -->
+            <div class="hospital-card bg-white rounded-3xl overflow-hidden border border-slate-100">
+                <div class="relative">
+                    <img src="images/h10.jpeg" alt="Lotus Life Hospital" class="card-img w-full h-52 object-cover">
+                </div>
+                <div class="p-6">
+                    <h3 class="hospital-name text-2xl font-semibold text-slate-900">Lotus Life Hospital</h3>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mt-1">
+                        <span>📍 Uptown Square</span>
+                        <span class="text-emerald-500">• 4.3 km</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="text-amber-500 text-2xl">⭐</span>
+                        <span class="font-semibold text-lg">4.7</span>
+                        <span class="text-slate-400 text-sm">(185 reviews)</span>
+                    </div>
+                    <a href="doctor.html" class="mt-8 block text-center bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-semibold transition-all">View Doctors &amp; Book</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer (consistent with homepage) -->
+    <footer class="bg-slate-100 py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-y-8">
+                <div>
+                    <a href="index.html" class="logo-font text-3xl font-semibold tracking-tighter text-blue-600 flex items-center gap-2">
+                        <span class="w-8 h-8 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-inner">M</span>
+                        MedFlow
+                    </a>
+                </div>
+                
+                <div class="flex gap-x-8 text-sm font-medium">
+                    <a href="#" class="hover:text-blue-600 transition-colors">About</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Contact</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Privacy Policy</a>
+                </div>
+                
+                <p class="text-slate-500 text-sm">© 2026 MedFlow. Empowering Patients and Hospitals.</p>
+            </div>
+            
+            <div class="text-center text-xs text-slate-400 mt-12">
+                Made with ❤️ for faster, stress-free hospital visits
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tailwind script already loaded
+        
+        // Mobile menu toggle (same as homepage)
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            menuButton.innerHTML = mobileMenu.classList.contains('hidden') ? '☰' : '✕';
+        });
+
+        // Live Search
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('.hospital-card');
+        
+        searchInput.addEventListener('input', () => {
+            const term = searchInput.value.toLowerCase().trim();
+            let visible = 0;
+            
+            cards.forEach(card => {
+                const name = card.querySelector('.hospital-name').textContent.toLowerCase();
+                const location = card.querySelector('.text-sm').textContent.toLowerCase();
+                
+                if (name.includes(term) || location.includes(term)) {
+                    card.style.display = 'block';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('resultsCount').textContent = 
+                visible === 0 ? "No hospitals found" : `Showing ${visible} hospitals`;
+        });
+
+        // Fake "Near Me" alert
+        function fakeLocation() {
+            alert("📍 Location detected! Showing hospitals within 5 km (demo).");
+            window.scrollTo({ top: document.getElementById('hospitalGrid').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        // Quick filter buttons (demo - just highlights)
+        function filterBy(btn) {
+            document.querySelectorAll('.active-filter').forEach(b => b.classList.remove('active-filter', 'bg-blue-50'));
+            btn.classList.add('active-filter', 'bg-blue-50');
+        }
+
+        // Simple sort demo
+        function sortCards() {
+            const grid = document.getElementById('hospitalGrid');
+            const allCards = Array.from(cards);
+            const value = document.getElementById('sortSelect').value;
+            
+            if (value === 'name') {
+                allCards.sort((a, b) => {
+                    const nameA = a.querySelector('.hospital-name').textContent;
+                    const nameB = b.querySelector('.hospital-name').textContent;
+                    return nameA.localeCompare(nameB);
+                });
+            } else {
+                // Default: highest rated (static order already good)
+                allCards.sort((a, b) => {
+                    const ratingA = parseFloat(a.querySelector('.font-semibold.text-lg').textContent);
+                    const ratingB = parseFloat(b.querySelector('.font-semibold.text-lg').textContent);
+                    return ratingB - ratingA;
+                });
+            }
+            
+            grid.innerHTML = '';
+            allCards.forEach(card => grid.appendChild(card));
+        }
+
+        // Smooth scroll support
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === 'index.html#how') {
+                    // handled by browser
+                }
+            });
+        });
+    </script>
+</body>
+</html>
